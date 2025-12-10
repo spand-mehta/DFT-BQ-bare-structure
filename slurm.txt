@@ -1,0 +1,51 @@
+#!/bin/bash
+##SBATCH --job-name=/users/PAS0487/osu5796/testjob
+#SBATCH --time=2:00:00
+#SBATCH --nodes=4 --ntasks-per-node=28
+#PBS -j oe
+#PBS -m ae
+#SBATCH --output=./pbs_slurm
+#SBATCH --account=PAA0002
+
+trap "cd $SLURM_SUBMIT_DIR; cp -r $TMPDIR/* ./; rm CHG CHGCAR DOSCAR EIGENVAL IBZKPT WAVECAR vasp" TERM
+
+if [[ $SLURM_SUBMIT_HOST  == *'pitzer'* ]];
+then
+    echo "PITZER";
+
+    module load intelmpi
+    sbcast ~/bin/vasp_binaries/vasp.pitzer.5.4.4 $TMPDIR/vasp
+
+else [[ $SLURM_SUBMIT_HOST  == *'owens-login'* ]];
+
+    echo "OWEN";
+    module load intelmpi
+    sbcast ~/bin/vasp_binaries/vasp.owen.5.4.1_std_new_NEB $TMPDIR/vasp
+
+fi;
+
+cd $SLURM_SUBMIT_DIR
+for i in CHG CHGCAR WAVECAR
+do
+    if [ -e $i- ];
+    then
+        sbcast  $i- $TMPDIR/$i;
+    elif [ -e $i ];
+    then
+        sbcast  $i $TMPDIR/$i;
+    fi
+done;
+
+for infile in INCAR POTCAR POSCAR KPOINTS
+do
+  sbcast  $infile $TMPDIR/$infile
+
+done
+
+cd $TMPDIR
+time srun ./vasp
+
+for outfile in OSZICAR CONTCAR OUTCAR CHG CHGCAR WAVECAR XDATCAR DOSCAR EIGENVAL vasprun.xml
+do
+  cp $TMPDIR/$outfile $SLURM_SUBMIT_DIR/$outfile
+done

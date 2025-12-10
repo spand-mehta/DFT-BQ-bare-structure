@@ -1,0 +1,35 @@
+SYSTEM = vasp calc
+NWRITE = 1
+
+Start parameter for this Run:
+ISTART = 1   0=new, 1=wave, 2=same cutoff&latt (1&2 need WAVECAR file)
+ICHARG = 1    0=charge from wave, 1=charge from CHGCAR, 2=atom superpos.
+LWAVE = .TRUE.
+LCHARG = .TRUE.
+
+ Electronic Relaxation 1
+ENCUT = 400  energy cutoff 
+NELM   = 200  max number of electronic steps
+EDIFF = 1e-5
+EDIFFG = -.03   force stopping-criterion for geometry steps
+NELMIN = 4
+PREC = Accurate
+ISPIN = 2
+
+Ionic Relaxation
+NSW  = 100    max number of geometry steps
+IBRION = 2    ionic relax: 0-MD 1-quasi-New 2-CG
+ISIF   = 0  (0:force=y stress=n ions=y shape=n volume=n,
+ISYM   = 0    1=use symmetry, 0 = no symmetry
+POTIM  = 0.5   initial time step for geo-opt (increase for soft sys)
+
+ DOS related values:
+ISMEAR =  -1    -4-tet -1-fermi 1=Methfessel/Paxton 1.order
+SIGMA  =  0.1    broadening in eV
+
+Electronic Relaxation
+ALGO = All     algorithm (8=CG for small, 48=RMM for big systems)
+LREAL  = Auto   real-space projection
+WC = 1000.
+
+IVDW = 12
